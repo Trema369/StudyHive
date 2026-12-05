@@ -168,7 +168,7 @@ export default function ClassDetailPage() {
     >([])
     const [uploading, setUploading] = useState(false)
     const [aiModels, setAiModels] = useState<string[]>([])
-    const [selectedAiModel, setSelectedAiModel] = useState('ministral')
+    const [selectedAiModel, setSelectedAiModel] = useState('caimex')
     const [settingsName, setSettingsName] = useState('')
     const [settingsDescription, setSettingsDescription] = useState('')
     const [settingsAccent, setSettingsAccent] = useState('#3b82f6')
@@ -1210,7 +1210,7 @@ export default function ClassDetailPage() {
                                     className="ai-select"
                                 >
                                     {aiModels.length === 0 && (
-                                        <option value="ministral">ministral</option>
+                                        <option value="caimex">caimex</option>
                                     )}
                                     {aiModels.map((m) => (
                                         <option key={m} value={m}>

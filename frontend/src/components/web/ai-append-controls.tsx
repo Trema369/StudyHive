@@ -16,7 +16,7 @@ export function AIAppendControls({
 }) {
   const [mode, setMode] = useState<AIAppendMode>("extrapolate");
   const [models, setModels] = useState<string[]>([]);
-  const [model, setModel] = useState("ministral");
+  const [model, setModel] = useState("caimex");
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -53,7 +53,7 @@ export function AIAppendControls({
           onChange={(e) => setModel(e.target.value)}
           className="rounded-md border bg-background p-2 text-sm"
         >
-          {models.length === 0 && <option value="ministral">ministral</option>}
+          {models.length === 0 && <option value="caimex">caimex</option>}
           {models.map((m) => (
             <option key={m} value={m}>
               {m}

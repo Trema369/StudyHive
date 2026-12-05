@@ -25,17 +25,25 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
 
     // connectionId -> userId
     HttpClient httpClient = new HttpClient();
-    private readonly SurrealDbClient dbClient;
+    private readonly ISurrealDbClient dbClient;
     private readonly SurrealDbOptions dbOptions;
     private readonly OllamaSharp.OllamaApiClient AIClient;
-    private readonly EcocashClient ecocashClient;
+    private readonly EcocashClient? ecocashClient;
 
-    public AppHub(SurrealDbClient dbClient, SurrealDbOptions dbOptions)
+    public AppHub(ISurrealDbClient dbClient, SurrealDbOptions dbOptions)
     {
         this.dbClient = dbClient;
         this.dbOptions = dbOptions;
         this.AIClient = new OllamaSharp.OllamaApiClient("http://localhost:11434/");
-        this.ecocashClient = new EcocashClient("QVYPAT1icVGSxlD20aTH4ZV2SMg8bdUN");
+
+        string? apiKey = Environment.GetEnvironmentVariable("ECOCASH_KEY");
+        if (apiKey is not null) {
+            this.ecocashClient = new EcocashClient(apiKey);
+        }else
+        {
+            Console.WriteLine("No Ecocash Key found, set the ECOCASH_KEY variable to enable ecocash features");
+            this.ecocashClient = null;
+        }
     }
 
     public override async Task OnConnectedAsync()
@@ -86,6 +94,11 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
 
     public async Task EnsureTransaction(InitPaymentResponse response, Payment payment)
     {
+        if (ecocashClient is null) {
+            Console.WriteLine("Ecocash features currently not enabled");
+            return;    
+        }
+
         var res = await ecocashClient.PollTransaction(response);
         if (res.paymentSuccess)
         {
@@ -97,6 +110,11 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
 
     public async Task<Payment?> ProcessPayment(Payment payment)
     {
+        if (ecocashClient is null) {
+            Console.WriteLine("Ecocash features currently not enabled");
+            return null;    
+        }
+
         if (payment.reasonType == PaymentReasonType.Buy)
         {
             var res = await ecocashClient.InitPayment(
@@ -330,12 +348,12 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
     {
         if (!await IsAIAvailable())
         {
-            return ["ministral"];
+            return ["caimex"];
         }
 
         var models = await AIClient.ListLocalModelsAsync();
         var modelNames = models.Select((x) => x.Name)?.ToList() ?? [];
-        modelNames.Add("ministral");
+        modelNames.Add("caimex");
         return modelNames;
     }
 
@@ -355,7 +373,7 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
     public async Task<List<FlashcardCard>> GetAIFlashcards(string notes)
     {
         var aiResponse = await GetAIResponse(
-            "ministral",
+            "caimex",
             new List<Message>
             {
                 new Message
@@ -367,6 +385,7 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
                 },
             }
         );
+
         Console.WriteLine(aiResponse?.text);
 
         if (string.IsNullOrWhiteSpace(aiResponse?.text))
@@ -414,10 +433,10 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
         return cards;
     }
 
-    public async Task<List<Question>> GetAIQuizQuestions(string notes, string model = "ministral")
+    public async Task<List<Question>> GetAIQuizQuestions(string notes, string model = "caimex")
     {
         var aiResponse = await GetAIResponse(
-            string.IsNullOrWhiteSpace(model) ? "ministral" : model,
+            string.IsNullOrWhiteSpace(model) ? "caimex" : model,
             new List<Message>
             {
                 new Message
@@ -564,7 +583,7 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
     public async Task<string> GetAISummary(string notes)
     {
         var aiResponse = await GetAIResponse(
-            "ministral",
+            "caimex",
             new List<Message>
             {
                 new Message
@@ -589,16 +608,18 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
     public async Task<Message?> GetAIResponse(string model, List<Message> msgs)
     {
         var res = "";
-        if (model == "ministral" || !await IsAIAvailable())
+        string? apiKey = Environment.GetEnvironmentVariable("CAIMEX_KEY");
+
+        if ((model == "caimex" || !await IsAIAvailable()) && apiKey is not null)
         {
             httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
                 "Bearer",
-                "rqtkZkCk4gYJ96MTbyqzYxDnPsZlLvP9"
+                apiKey
             );
 
             var requestBody = new
             {
-                model = "ministral-14b-latest",
+                model = "caimex/auto",
                 messages = msgs.Select(
                         (x) =>
                             new
@@ -616,12 +637,15 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
                 Encoding.UTF8,
                 "application/json"
             );
+
             var response = await httpClient.PostAsync(
-                "https://api.mistral.ai/v1/chat/completions",
+                "https://api.caimex.ai/v1/chat/completions",
                 content
             );
+            
             var json = await response.Content.ReadAsStringAsync();
             using var doc = JsonDocument.Parse(json);
+
             res =
                 doc.RootElement.GetProperty("choices")[0]
                     .GetProperty("message")
@@ -1462,6 +1486,43 @@ public class AppHub : Hub<IAppHubClient>, IAppHubServer
         );
         var rows = result.GetValue<List<DbContribution>>(0) ?? [];
         return rows.Select(x => x.ToBase()).ToList();
+    }
+
+    public async Task<List<Contribution>> SearchContributions(
+        string search,
+        string? category = null,
+        int limit = 50
+    )
+    {
+        var safeLimit = Math.Clamp(limit, 1, 200);
+        var hasSearch = !string.IsNullOrWhiteSpace(search);
+        var hasCategory = !string.IsNullOrWhiteSpace(category) && category != "All";
+        string where = "WHERE true";
+
+        if (hasSearch)
+        {
+            where +=
+                $" AND (string::lowercase(title) CONTAINS string::lowercase({search}) OR string::lowercase(description) CONTAINS string::lowercase({search}) OR string::lowercase(category) CONTAINS string::lowercase({search}))";
+        }
+        if (hasCategory)
+        {
+            where += $" AND category = {category!}";
+        }
+
+        var result = await dbClient.Query(
+            $"SELECT * FROM contribution {where} ORDER BY createdAt DESC LIMIT {safeLimit};"
+        );
+        var rows = result.GetValue<List<DbContribution>>(0) ?? [];
+        return rows.Select(x => x.ToBase()).ToList();
+    }
+
+    public async Task<List<string>> GetContributionCategories()
+    {
+        var result = await dbClient.RawQuery(
+            "SELECT VALUE array::distinct(category) FROM contribution;"
+        );
+        var categories = result.GetValue<List<string>>(0) ?? [];
+        return categories.Where(x => !string.IsNullOrWhiteSpace(x)).OrderBy(x => x).ToList();
     }
 
     public async Task<List<NoteGroup>> GetNoteGroups(string userId)

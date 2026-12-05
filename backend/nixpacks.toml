@@ -1,2 +1,2 @@
 [phases.setup]
-nixPkgs = ["dotnet-sdk_10"]
+nixPkgs = ["dotnet-sdk_11"]

@@ -30,7 +30,7 @@ public class AIController : ControllerBase
                     : $"Extrapolate and continue the existing content in the same style. Append-only. Return only new text.\n\nExisting content:\n{content}";
 
         var res = await _appHub.GetAIResponse(
-            string.IsNullOrWhiteSpace(req.model) ? "ministral" : req.model.Trim(),
+            string.IsNullOrWhiteSpace(req.model) ? "caimex" : req.model.Trim(),
             [
                 new Message
                 {

@@ -1,8 +1,10 @@
 using backend.Hubs;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
-using OllamaSharp;
 using SurrealDb.Net;
+
+// .env setup
+EnvReader.Load(".env");
 
 // SurrealDB setup
 var surrealUrl = Environment.GetEnvironmentVariable("SURREAL_URL") ?? "http://127.0.0.1:8000";
@@ -27,7 +29,7 @@ builder.Services.AddResponseCompression(opts =>
     );
 });
 
-builder.Services.AddSurreal(surreal);
+builder.Services.AddSurreal(surreal, ServiceLifetime.Singleton);
 builder.Services.AddSingleton(surreal);
 
 string? origins = "http://localhost:3000"; // your Next.js frontend

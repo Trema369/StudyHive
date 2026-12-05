@@ -18,7 +18,7 @@ export function QuizCardPage() {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [models, setModels] = useState<string[]>([]);
-  const [model, setModel] = useState("ministral");
+  const [model, setModel] = useState("caimex");
 
   useEffect(() => {
     void (async () => {
@@ -113,7 +113,7 @@ export function QuizCardPage() {
                       className="rounded-md border bg-background p-2 text-sm"
                     >
                       {models.length === 0 && (
-                        <option value="ministral">ministral</option>
+                        <option value="caimex">caimex</option>
                       )}
                       {models.map((m) => (
                         <option key={m} value={m}>

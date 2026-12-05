@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
+import path from "path";
 const nextConfig: NextConfig = {
-  assetPrefix: 'https://studyhive.tremaz.dev',
+  turbopack: {
+    root: path.join(__dirname),
+  },
+  assetPrefix:
+    process.env.NODE_ENV === 'production'
+      ? 'https://studyhive.tremaz.dev'
+      : undefined,
   allowedDevOrigins: ['studyhive.tremaz.dev', 'tremaz.dev'],
   typescript: {
     ignoreBuildErrors: true,

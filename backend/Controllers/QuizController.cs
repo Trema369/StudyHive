@@ -153,7 +153,7 @@ public class QuizController : ControllerBase
         [FromBody] AIQuizRequest req
     )
     {
-        var questions = await _appHub.GetAIQuizQuestions(req.notes, req.model ?? "ministral");
+        var questions = await _appHub.GetAIQuizQuestions(req.notes, req.model ?? "caimex");
         return Ok(questions);
     }
 

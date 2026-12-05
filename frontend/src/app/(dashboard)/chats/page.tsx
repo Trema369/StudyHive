@@ -300,7 +300,7 @@ export default function ChatsPage() {
     const bottomRef = useRef<HTMLDivElement>(null);
 
     const [aiModels, setAiModels] = useState<string[]>([]);
-    const [selectedAiModel, setSelectedAiModel] = useState('ministral');
+    const [selectedAiModel, setSelectedAiModel] = useState('caimex');
 
     const [dialogOpen, setDialogOpen] = useState(false);
     const [createMode, setCreateMode] = useState<'direct' | 'group'>('direct');
@@ -816,10 +816,10 @@ export default function ChatsPage() {
                                                         {aiModels.length ===
                                                             0 ? (
                                                             <SelectItem
-                                                                value="ministral"
+                                                                value="caimex"
                                                                 className="text-xs"
                                                             >
-                                                                ministral
+                                                                caimex
                                                             </SelectItem>
                                                         ) : (
                                                             aiModels.map(

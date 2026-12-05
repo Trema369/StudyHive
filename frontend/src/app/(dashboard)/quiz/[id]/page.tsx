@@ -133,7 +133,7 @@ export default function QuizDetailPage() {
   const [bulkAIMode, setBulkAIMode] = useState<AIAppendMode>("extrapolate");
   const [bulkAIPrompt, setBulkAIPrompt] = useState("");
   const [bulkAIModels, setBulkAIModels] = useState<string[]>([]);
-  const [bulkAIModel, setBulkAIModel] = useState("ministral");
+  const [bulkAIModel, setBulkAIModel] = useState("caimex");
   const [bulkAILoading, setBulkAILoading] = useState(false);
 
   const canEdit = !!userId && quiz?.userId === userId;
@@ -1150,7 +1150,7 @@ export default function QuizDetailPage() {
                   className="rounded-md border bg-background p-2 text-sm"
                 >
                   {bulkAIModels.length === 0 && (
-                    <option value="ministral">ministral</option>
+                    <option value="caimex">caimex</option>
                   )}
                   {bulkAIModels.map((m) => (
                     <option key={m} value={m}>

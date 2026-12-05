@@ -20,7 +20,7 @@ public class EcocashClient
         httpClient.DefaultRequestHeaders.Add("X-API-KEY", this.apiKey);
     }
 
-    public async Task<InitPaymentResponse> InitPayment(string phone, float amount, string reason)
+    public async Task<InitPaymentResponse?> InitPayment(string phone, float amount, string reason)
     {
         SetHeaders();
         var reference = Guid.NewGuid();
@@ -45,7 +45,7 @@ public class EcocashClient
         return await response.Content.ReadFromJsonAsync<InitPaymentResponse>();
     }
 
-    public async Task<RefundResponse> RefundPayment(RefundDetails details)
+    public async Task<RefundResponse?> RefundPayment(RefundDetails details)
     {
         SetHeaders();
         var url = $"{this.baseUrl}/api/v2/refund/instant/c2b/${this.mode}";
@@ -68,7 +68,7 @@ public class EcocashClient
         return await response.Content.ReadFromJsonAsync<RefundResponse>();
     }
 
-    public async Task<LookupTransactionResponse> LookupTransaction(string reference, string phone)
+    public async Task<LookupTransactionResponse?> LookupTransaction(string reference, string phone)
     {
         SetHeaders();
         var url = $"{this.baseUrl}/api/v1/transaction/c2b/status/${this.mode}";
@@ -98,6 +98,7 @@ public class EcocashClient
             response.sourceReference,
             response.phone
         );
+        
         lookupResponse.paymentSuccess = lookupResponse.status == "SUCCESS";
 
         switch (strategy)

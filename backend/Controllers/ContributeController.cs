@@ -39,6 +39,22 @@ public class ContributeController : ControllerBase
         return Ok(await _appHub.GetContributions(limit));
     }
 
+    [HttpGet("search")]
+    public async Task<ActionResult<List<Contribution>>> Search(
+        [FromQuery] string? query,
+        [FromQuery] string? category,
+        [FromQuery] int limit = 50
+    )
+    {
+        return Ok(await _appHub.SearchContributions(query ?? "", category, limit));
+    }
+
+    [HttpGet("categories")]
+    public async Task<ActionResult<List<string>>> GetCategories()
+    {
+        return Ok(await _appHub.GetContributionCategories());
+    }
+
     [HttpGet("user/{userId}")]
     public async Task<ActionResult<List<Contribution>>> GetFromUser(string userId)
     {

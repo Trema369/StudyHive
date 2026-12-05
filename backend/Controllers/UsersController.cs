@@ -8,9 +8,9 @@ namespace backend.Controllers;
 [ApiController]
 public class UsersController : ControllerBase
 {
-    private readonly SurrealDbClient _db;
+    private readonly ISurrealDbClient _db;
 
-    public UsersController(SurrealDbClient db)
+    public UsersController(ISurrealDbClient db)
     {
         _db = db;
     }

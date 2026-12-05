@@ -11,10 +11,10 @@ namespace backend.Controllers;
 [Route("api/[controller]")]
 public class NotesController : ControllerBase
 {
-    private readonly SurrealDbClient _dbClient;
+    private readonly ISurrealDbClient _dbClient;
     private readonly AppHub _appHub;
 
-    public NotesController(SurrealDbClient dbClient, AppHub appHub)
+    public NotesController(ISurrealDbClient dbClient, AppHub appHub)
     {
         _dbClient = dbClient;
         _appHub = appHub;

@@ -155,7 +155,7 @@ export function AIChatPopup({ open, setOpen }: AIChatPopupProps) {
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [prompt, setPrompt] = useState('');
     const [models, setModels] = useState<string[]>([]);
-    const [model, setModel] = useState('ministral');
+    const [model, setModel] = useState('caimex');
     const [loading, setLoading] = useState(false);
     const connectionRef = useRef<signalR.HubConnection | null>(null);
     const bottomRef = useRef<HTMLDivElement>(null);
@@ -296,10 +296,10 @@ export function AIChatPopup({ open, setOpen }: AIChatPopupProps) {
                             <SelectContent>
                                 {models.length === 0 ? (
                                     <SelectItem
-                                        value="ministral"
+                                        value="caimex"
                                         className="text-xs"
                                     >
-                                        ministral
+                                        caimex
                                     </SelectItem>
                                 ) : (
                                     models.map((m) => (
