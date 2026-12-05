@@ -27,7 +27,11 @@ import {
     Zap,
     CircleQuestionMark,
     FileArchiveIcon,
+    SquareTerminal,
 } from 'lucide-react'
+
+const API_BASE =
+    process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5082';
 
 const navItems = [
     { label: 'Home', href: '/home', icon: Home },
@@ -38,10 +42,30 @@ const navItems = [
     { label: 'Notes', href: '/notes', icon: FileArchiveIcon },
 ]
 
+const playgroundItem = {
+    label: 'Playground',
+    href: '/playground',
+    icon: SquareTerminal,
+}
+
 export function Sidebar() {
     const pathname = usePathname()
     const [collapsed, setCollapsed] = useState(false)
     const [accountName, setAccountName] = useState('Guest')
+    const [playgroundAvailable, setPlaygroundAvailable] = useState(false)
+
+    useEffect(() => {
+        fetch(`${API_BASE}/api/code/status`)
+            .then((r) => r.json())
+            .then((d: { calibreInstalled?: boolean }) =>
+                setPlaygroundAvailable(!!d.calibreInstalled)
+            )
+            .catch(() => setPlaygroundAvailable(false))
+    }, [])
+
+    const items = playgroundAvailable
+        ? [...navItems, playgroundItem]
+        : navItems
 
     useEffect(() => {
         const syncAuth = () => {
@@ -105,7 +129,7 @@ export function Sidebar() {
                         </p>
                     )}
 
-                    {navItems.map(({ label, href, icon: Icon }) => {
+                    {items.map(({ label, href, icon: Icon }) => {
                         const isActive = pathname === href
 
                         const btn = (

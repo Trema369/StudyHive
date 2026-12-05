@@ -9,6 +9,7 @@ obj/
 *.nupkg
 *.dll
 *.pdb
+**/target/*
 *.exe
 
 # Node / Next.js
@@ -29,3 +30,4 @@ yarn-error.log*
 **/uploads/
 # Environment
 .env
+scripts/package-calibre-docs.sh

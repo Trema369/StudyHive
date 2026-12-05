@@ -18,4 +18,8 @@
     <PackageReference Include="TesseractSharp" Version="1.1.9" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="calibre-docs.tar.gz" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
