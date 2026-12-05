@@ -302,6 +302,15 @@ async Task DefineSchemaAsync(ISurrealDbClient surrealDbClient)
         DEFINE INDEX desc_index ON TABLE quiz COLUMNS description SEARCH ANALYZER quiz_analyzer BM25;
         DEFINE INDEX code_index ON TABLE quiz COLUMNS code SEARCH ANALYZER quiz_analyzer BM25;
 
+        DEFINE TABLE IF NOT EXISTS script SCHEMALESS;
+        DEFINE FIELD IF NOT EXISTS name ON TABLE script TYPE string;
+        DEFINE FIELD IF NOT EXISTS description ON TABLE script TYPE option<string>;
+        DEFINE FIELD IF NOT EXISTS code ON TABLE script TYPE string;
+        DEFINE FIELD IF NOT EXISTS shareCode ON TABLE script TYPE string;
+        DEFINE FIELD IF NOT EXISTS userId ON TABLE script TYPE string;
+        DEFINE FIELD IF NOT EXISTS published ON TABLE script TYPE bool DEFAULT false;
+        DEFINE FIELD IF NOT EXISTS createdAt ON TABLE script TYPE option<string>;
+
         DEFINE TABLE IF NOT EXISTS flashcard SCHEMALESS;
         DEFINE FIELD IF NOT EXISTS name ON TABLE flashcard TYPE string;
         DEFINE FIELD IF NOT EXISTS cost ON TABLE flashcard TYPE float DEFAULT 0.0;

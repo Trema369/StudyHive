@@ -892,7 +892,7 @@ export default function NotesPage() {
                                                 textOverflow: 'ellipsis',
                                             }}
                                         >
-                                            {g.name}
+                                            {g.name || 'Untitled'}
                                         </div>
                                         <div
                                             style={{

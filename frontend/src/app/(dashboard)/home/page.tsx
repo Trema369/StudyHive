@@ -26,6 +26,7 @@ import {
     DoorOpen,
     Star,
     TrendingUp,
+    SquareTerminal,
 } from 'lucide-react'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5082'
@@ -50,6 +51,17 @@ type NoteGroup = {
     accentColor?: string
     isPublic?: boolean
     code?: string
+}
+
+type ScriptItem = {
+    id?: string
+    userId?: string
+    name?: string
+    description?: string
+    code?: string
+    shareCode?: string
+    published?: boolean
+    createdAt?: string
 }
 
 type ClassItem = {
@@ -319,11 +331,13 @@ export default function HomePage() {
     const [myFlashcards, setMyFlashcards] = useState<FlashcardSet[]>([])
     const [myNoteGroups, setMyNoteGroups] = useState<NoteGroup[]>([])
     const [myColonies, setMyColonies] = useState<ClassItem[]>([])
+    const [myScripts, setMyScripts] = useState<ScriptItem[]>([])
 
     // Public / discover data
     const [publicFlashcards, setPublicFlashcards] = useState<FlashcardSet[]>([])
     const [publicNoteGroups, setPublicNoteGroups] = useState<NoteGroup[]>([])
     const [publicColonies, setPublicColonies] = useState<ClassItem[]>([])
+    const [publicScripts, setPublicScripts] = useState<ScriptItem[]>([])
 
     const syncAuth = () => setUserId(getAuthUser()?.id ?? '')
 
@@ -341,36 +355,44 @@ export default function HomePage() {
     useEffect(() => {
         if (!userId) return
         void (async () => {
-            const [fcRes, ngRes, clRes] = await Promise.all([
+            const [fcRes, ngRes, clRes, scRes] = await Promise.all([
                 fetch(`${API_BASE}/api/flashcards/user/${userId}`),
                 fetch(`${API_BASE}/api/notes/groups/${userId}`),
                 fetch(`${API_BASE}/api/classes/user/${userId}`),
+                fetch(`${API_BASE}/api/scripts/user/${userId}`),
             ])
+
             if (fcRes.ok) setMyFlashcards((await fcRes.json()) as FlashcardSet[])
             if (ngRes.ok) setMyNoteGroups((await ngRes.json()) as NoteGroup[])
             if (clRes.ok) setMyColonies((await clRes.json()) as ClassItem[])
+            if (scRes.ok) setMyScripts((await scRes.json()) as ScriptItem[])
         })()
     }, [userId])
 
     // Load discover content (no auth needed)
     useEffect(() => {
         void (async () => {
-            const [fcRes, ngRes, clRes] = await Promise.all([
+            const [fcRes, ngRes, clRes, scRes] = await Promise.all([
                 fetch(
                     `${API_BASE}/api/flashcards/search?query=${encodeURIComponent(search)}`,
                 ),
                 fetch(`${API_BASE}/api/notes/groups/public`),
                 fetch(`${API_BASE}/api/classes/public`),
+                fetch(`${API_BASE}/api/scripts/public`),
             ])
+
             if (fcRes.ok) {
                 const rows = (await fcRes.json()) as FlashcardSet[]
                 setPublicFlashcards(rows.filter((x) => x.published))
             }
+            
             if (ngRes.ok) {
                 const rows = (await ngRes.json()) as NoteGroup[]
                 setPublicNoteGroups(rows.filter((x) => x.isPublic))
             }
+            
             if (clRes.ok) setPublicColonies((await clRes.json()) as ClassItem[])
+            if (scRes.ok) setPublicScripts((await scRes.json()) as ScriptItem[])
         })()
     }, [search])
 
@@ -391,9 +413,16 @@ export default function HomePage() {
     }
 
     const totalOwned =
-        myFlashcards.length + myNoteGroups.length + myColonies.length
+        myFlashcards.length +
+        myNoteGroups.length +
+        myColonies.length +
+        myScripts.length
+
     const totalPublic =
-        publicFlashcards.length + publicNoteGroups.length + publicColonies.length
+        publicFlashcards.length +
+        publicNoteGroups.length +
+        publicColonies.length +
+        publicScripts.length
 
     // filtered public for search
     const filtFC = useMemo(
@@ -406,6 +435,7 @@ export default function HomePage() {
                 .slice(0, 5),
         [publicFlashcards, search],
     )
+
     const filtNG = useMemo(
         () =>
             publicNoteGroups
@@ -416,6 +446,19 @@ export default function HomePage() {
                 .slice(0, 5),
         [publicNoteGroups, search],
     )
+
+    const filtSC = useMemo(
+        () =>
+            publicScripts
+                .filter(
+                    (x) =>
+                        !search ||
+                        x.name?.toLowerCase().includes(search.toLowerCase()),
+                )
+                .slice(0, 5),
+        [publicScripts, search],
+    )
+
     const filtCL = useMemo(
         () =>
             publicColonies
@@ -1005,6 +1048,62 @@ export default function HomePage() {
                                     </div>
                                 )}
                             </div>
+
+                            {/* My Scripts */}
+                            <div className="hp-panel">
+                                <SectionHeader
+                                    icon={SquareTerminal}
+                                    label="My Scripts"
+                                    count={myScripts.length}
+                                    href="/playground"
+                                    linkLabel="Open playground"
+                                />
+                                {!userId ? (
+                                    <EmptyState
+                                        icon={Star}
+                                        message="Sign in to see your scripts."
+                                    />
+                                ) : myScripts.length === 0 ? (
+                                    <EmptyState
+                                        icon={SquareTerminal}
+                                        message="No scripts yet — try the playground!"
+                                    />
+                                ) : (
+                                    <div
+                                        style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+                                    >
+                                        {myScripts.slice(0, 4).map((s) => (
+                                            <ColonyCard
+                                                key={s.id}
+                                                item={s.name ?? 'Untitled'}
+                                                accentColor="#22d3ee"
+                                                isPublic={s.published}
+                                                code={s.shareCode}
+                                                description={s.description}
+                                                href={
+                                                    s.shareCode
+                                                        ? `/playground?script=${s.shareCode}`
+                                                        : '/playground'
+                                                }
+                                            />
+                                        ))}
+                                        {myScripts.length > 4 && (
+                                            <Link
+                                                href="/playground"
+                                                style={{
+                                                    fontSize: '0.75rem',
+                                                    color: 'rgba(255,255,255,0.3)',
+                                                    textAlign: 'center',
+                                                    padding: '6px 0',
+                                                    textDecoration: 'none',
+                                                }}
+                                            >
+                                                +{myScripts.length - 4} more
+                                            </Link>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         {/* ── RIGHT: Discover ──────────────────────────────── */}
@@ -1203,6 +1302,47 @@ export default function HomePage() {
                                                 />
                                             )
                                         })}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Public Scripts */}
+                            <div className="hp-panel">
+                                <SectionHeader
+                                    icon={SquareTerminal}
+                                    label="Public Scripts"
+                                    count={filtSC.length}
+                                    href="/playground"
+                                    linkLabel="Open playground"
+                                />
+                                {filtSC.length === 0 ? (
+                                    <EmptyState
+                                        icon={Compass}
+                                        message={
+                                            search
+                                                ? `No public scripts matching "${search}"`
+                                                : 'No public scripts yet.'
+                                        }
+                                    />
+                                ) : (
+                                    <div
+                                        style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+                                    >
+                                        {filtSC.map((s) => (
+                                            <ColonyCard
+                                                key={s.id}
+                                                item={s.name ?? 'Untitled'}
+                                                accentColor="#22d3ee"
+                                                isPublic
+                                                code={s.shareCode}
+                                                description={s.description}
+                                                href={
+                                                    s.shareCode
+                                                        ? `/playground?script=${s.shareCode}`
+                                                        : '/playground'
+                                                }
+                                            />
+                                        ))}
                                     </div>
                                 )}
                             </div>
