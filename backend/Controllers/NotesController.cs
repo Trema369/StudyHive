@@ -137,6 +137,7 @@ public class NotesController : ControllerBase
             $"SELECT * FROM note WHERE groupId = {existing.sourceGroupId} ORDER BY updatedAt DESC;"
         );
         var sourceNotes = sourceNotesRes.GetValue<List<DbNote>>(0) ?? [];
+        
         foreach (var sourceNote in sourceNotes)
         {
             await _dbClient.Create(
@@ -158,6 +159,7 @@ public class NotesController : ControllerBase
         existing.description = source.description;
         existing.labels = source.labels ?? [];
         existing.accentColor = source.accentColor ?? existing.accentColor;
+
         var updated = await _dbClient.Update(existing);
         return Ok(updated.ToBase());
     }
@@ -191,6 +193,7 @@ public class NotesController : ControllerBase
                 updatedAt = DateTime.Now,
             }
         );
+
         return Ok(created.ToBase());
     }
 
@@ -225,9 +228,11 @@ public class NotesController : ControllerBase
     {
         var now = DateTime.Now;
         RecordId todoId = ("todo_item", Guid.NewGuid().ToString("N"));
+        
         var createRes = await _dbClient.Query(
             $"CREATE {todoId} SET userId = {req.userId.Trim()}, title = {req.title.Trim()}, description = {req.description ?? ""}, status = {req.status ?? "todo"}, priority = {req.priority ?? "medium"}, labels = {req.labels ?? []}, checklist = {req.checklist ?? []}, createdAt = {now}, updatedAt = {now};"
         );
+        
         if (req.dueAt.HasValue)
         {
             var res = await _dbClient.Query(
@@ -235,6 +240,7 @@ public class NotesController : ControllerBase
             );
             res.EnsureAllOks();
         }
+        
         if (!string.IsNullOrWhiteSpace(req.linkedGroupId))
         {
             var res = await _dbClient.Query(
@@ -242,6 +248,7 @@ public class NotesController : ControllerBase
             );
             res.EnsureAllOks();
         }
+
         if (!string.IsNullOrWhiteSpace(req.linkedNoteId))
         {
             var res = await _dbClient.Query(
@@ -249,6 +256,7 @@ public class NotesController : ControllerBase
             );
             res.EnsureAllOks();
         }
+        
         createRes.EnsureAllOks();
         
         var created = await _dbClient.Select<DbTodoItem>(todoId);
