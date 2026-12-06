@@ -1,0 +1,8 @@
+curl -N https://api.caimex.ai/v1/chat/completions \                                                                                                                                                                  ✘ INT 14:50:44
+  -H "Authorization: Bearer sk-or-8bd69e135d63aa2710eeacc43a7909a7a7f3dfad9f18cda1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "nvidia-nemotron-3.5-super-vl-120b-a12b-nvfp4",
+    "messages": [{"role": "user", "content": "Hello"}],
+    "stream": true
+  }'
