@@ -307,6 +307,7 @@ async Task DefineSchemaAsync(ISurrealDbClient surrealDbClient)
         DEFINE FIELD IF NOT EXISTS description ON TABLE script TYPE option<string>;
         DEFINE FIELD IF NOT EXISTS code ON TABLE script TYPE string;
         DEFINE FIELD IF NOT EXISTS shareCode ON TABLE script TYPE string;
+        DEFINE FIELD IF NOT EXISTS language ON TABLE script TYPE string DEFAULT 'calibre';
         DEFINE FIELD IF NOT EXISTS userId ON TABLE script TYPE string;
         DEFINE FIELD IF NOT EXISTS published ON TABLE script TYPE bool DEFAULT false;
         DEFINE FIELD IF NOT EXISTS createdAt ON TABLE script TYPE option<string>;

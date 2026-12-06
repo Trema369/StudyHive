@@ -9,6 +9,7 @@ public class DbScript : Record
     public string? code { get; set; }
     public string? shareCode { get; set; }
     public string? createdAt { get; set; }
+    public string? language { get; set; }
     public bool? published { get; set; }
 
     public DbScript() { }
@@ -24,6 +25,7 @@ public class DbScript : Record
             shareCode = this.shareCode,
             createdAt = this.createdAt,
             published = this.published ?? false,
+            language = this.language ?? "calibre",
             id = this.Id?.DeserializeId<string>(),
         };
     }

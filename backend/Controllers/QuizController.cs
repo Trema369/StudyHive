@@ -100,7 +100,7 @@ public class QuizController : ControllerBase
                 answers = answers,
             }
         );
-        
+
         return Ok(created);
     }
 
@@ -291,8 +291,10 @@ public class QuizController : ControllerBase
                 {
                     if (x.isCorrect == true && (x.weight ?? 0f) <= 0f)
                         x.weight = 1f;
+                        
                     if (x.isCorrect != true && (x.weight ?? 0f) < 0f)
                         x.weight = 0f;
+                        
                     return x;
                 })
                 .ToList();

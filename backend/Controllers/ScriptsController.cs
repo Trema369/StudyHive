@@ -89,6 +89,7 @@ public class ScriptsController : ControllerBase
             shareCode = Guid.NewGuid().ToString("N")[..10].ToUpperInvariant(),
             createdAt = DateTime.UtcNow.ToString("O"),
             published = req.published ?? false,
+            language = req.language ?? "calibre",
         };
 
         var created = await _db.Create("script", script);
@@ -129,6 +130,7 @@ public class Script
     public string? code { get; set; }
     public string? shareCode { get; set; }
     public string? createdAt { get; set; }
+    public string language { get; set; }
     public bool published { get; set; }
 }
 
@@ -138,6 +140,7 @@ public class SaveScriptRequest
     public string? name { get; set; }
     public string? description { get; set; }
     public string? code { get; set; }
+    public string? language { get; set; }
     public bool? published { get; set; }
 }
 

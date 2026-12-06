@@ -11,7 +11,9 @@ namespace backend.Controllers;
 [Route("api/[controller]")]
 public class CodeController : ControllerBase
 {
-    private static readonly bool calibreInstalled = CalibreInstalled();
+    private static readonly bool calibreInstalled = IsInstalled("calibre");
+    private static readonly bool pythonInstalled = IsInstalled("python3");
+
     private const string BundledDocsArchive = "calibre-docs.tar.gz";
     private static readonly TimeSpan RunTimeout = TimeSpan.FromSeconds(15);
 
@@ -33,12 +35,13 @@ public class CodeController : ControllerBase
     public async Task<ActionResult<object>> Run([FromBody] CodeRunRequest req)
     {
         var code = req.code ?? "";
+        var isCalibre = (req.language ?? "calibre") == "calibre";
         if (string.IsNullOrWhiteSpace(code))
         {
             return BadRequest(new { error = "code is required" });
         }
 
-        if (!calibreInstalled)
+        if (!calibreInstalled && isCalibre)
         {
             return StatusCode(500, new
             {
@@ -46,9 +49,18 @@ public class CodeController : ControllerBase
             });
         }
 
+        if (!pythonInstalled && !isCalibre)
+        {
+            return StatusCode(500, new
+            {
+                error = "python is not installed on this machine.",
+            });
+        }
+
+
         var path = Path.Combine(
             Path.GetTempPath(),
-            $"calibre_{Guid.NewGuid():N}.cal"
+            $"{Guid.NewGuid():N}" + ((isCalibre) ? ".cal" : ".py")
         );
 
         await System.IO.File.WriteAllTextAsync(path, code);
@@ -57,8 +69,8 @@ public class CodeController : ControllerBase
         {
             var psi = new ProcessStartInfo
             {
-                FileName = "calibre",
-                Arguments = $"run --backend jit \"{path}\"",
+                FileName = (isCalibre) ? "calibre" : "python3",
+                Arguments = (isCalibre) ? $"run --backend jit \"{path}\"" : path,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -115,7 +127,7 @@ public class CodeController : ControllerBase
                 new Message
                 {
                     userId = "User",
-                    text = BuildContextMessage(code),
+                    text = BuildContextMessage(req.language, code),
                     date = DateTime.Now,
                 }
             );
@@ -160,11 +172,11 @@ public class CodeController : ControllerBase
         return Ok(new { text = res?.text?.Trim() ?? "" });
     }
 
-    private static bool CalibreInstalled()
+    private static bool IsInstalled(string program)
     {
         var startInfo = new ProcessStartInfo
         {
-            FileName = "calibre",
+            FileName = program,
             Arguments = "--version",
             RedirectStandardOutput = true,
             RedirectStandardError = true,
@@ -187,25 +199,30 @@ public class CodeController : ControllerBase
         }
     }
 
-    private static string BuildContextMessage(string code)
+    private static string BuildContextMessage(string language, string code)
     {
         var sb = new StringBuilder();
         
         sb.AppendLine(
-            "You are a helpful programming assistant inside StudyHive's Calibre playground. "
+            "You are a helpful programming assistant inside StudyHive's "
+            + language
+            + " playground."
             + "You will help the user write and understand small single-file Calibre scripts.\n"
         );
 
-        var docs = GetDocsContext();
-        if (!string.IsNullOrEmpty(docs))
-        {
-            sb.AppendLine("Language reference (from the official Calibre docs):");
-            sb.AppendLine(docs);
-            sb.AppendLine();
+        if (language == "calibre") {
+            var docs = GetDocsContext();
+            if (!string.IsNullOrEmpty(docs))
+            {
+                sb.AppendLine("Language reference (from the official Calibre docs):");
+                sb.AppendLine(docs);
+                sb.AppendLine();
+            }
         }
 
         sb.AppendLine("The user's starting code:");
-        sb.AppendLine("```cal");
+        sb.AppendLine("```");
+        sb.AppendLine(language == "calibre" ? "cal" : "py");
         sb.AppendLine(code);
         sb.AppendLine("```");
         return sb.ToString();
@@ -327,6 +344,7 @@ public class CodeController : ControllerBase
 public class CodeRunRequest
 {
     public string? code { get; set; }
+    public string? language { get; set; }
 }
 
 public class CodeChatMessage
@@ -338,6 +356,7 @@ public class CodeChatMessage
 public class CodeAiRequest
 {
     public string? code { get; set; }
+    public string? language { get; set; }
     public string? question { get; set; }
     public string? model { get; set; }
     public List<CodeChatMessage>? messages { get; set; }
